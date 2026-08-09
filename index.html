@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>goSessions — Demo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --navy:#1B2A4A;
+  --navy-light:#2A3E63;
+  --burgundy:#7A2048;
+  --gold:#C9A227;
+  --paper:#F2F1EC;
+  --card:#FFFFFF;
+  --ink:#1B1B1B;
+  --muted:#6E6E68;
+  --line:#E1DFD6;
+  --danger:#B23A3A;
+  --good:#2E7D4F;
+}
+*{box-sizing:border-box;}
+body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif; font-size:14px; line-height:1.5; }
+.header-wrap{ position:sticky; top:0; z-index:100; }
+header.top{ background:var(--navy); color:#fff; padding:18px 28px 14px; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+header.top h1{ font-family:'Fraunces',serif; font-weight:700; font-size:24px; margin:0; letter-spacing:.2px; }
+header.top .sub{ color:#C7CEDE; font-size:13px; }
+nav.tabs{ display:flex; gap:2px; background:var(--navy-light); padding:0 24px; flex-wrap:wrap; }
+nav.tabs button{ background:transparent; border:none; color:#D6DCEA; padding:12px 18px; font-family:'Inter',sans-serif; font-size:13.5px; font-weight:600; cursor:pointer; border-bottom:3px solid transparent; letter-spacing:.3px; }
+nav.tabs button.active{ color:#fff; border-bottom:3px solid var(--gold); background:rgba(255,255,255,.06); }
+nav.tabs button:hover{ color:#fff; }
+main{ padding:26px 20px 60px; max-width:1600px; margin:0 auto; }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px 22px; margin-bottom:20px; }
+.card h2{ font-family:'Fraunces',serif; font-size:19px; margin:0 0 14px; color:var(--navy); }
+.card h3{ font-family:'Fraunces',serif; font-size:15px; margin:18px 0 8px; color:var(--navy); }
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.btn{ background:var(--navy); color:#fff; border:none; border-radius:6px; padding:9px 16px; font-weight:600; font-size:13px; cursor:pointer; font-family:'Inter',sans-serif; }
+.btn:hover{ background:var(--navy-light); }
+.btn.secondary{ background:transparent; color:var(--navy); border:1px solid var(--line); }
+.btn.secondary:hover{ background:#EDEBE3; }
+.btn.danger{ background:transparent; color:var(--danger); border:1px solid var(--danger); }
+.btn.danger:hover{ background:#FBEDED; }
+.btn.small{ padding:5px 10px; font-size:12px; }
+.btn.icon{ padding:3px 8px; font-size:11.5px; }
+.btn.tiny{ padding:2px 7px; font-size:11px; line-height:1.3; }
+input[type=text], input[type=date], select{ font-family:'Inter',sans-serif; font-size:13.5px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+input.field-inline{ padding:6px 8px; font-size:12.5px; max-width:150px; }
+input[type=checkbox]{ transform:scale(1.1); margin-right:6px; }
+label.chk{ font-size:12.5px; color:var(--muted); display:flex; align-items:center; cursor:pointer; }
+table{ width:100%; border-collapse:collapse; font-size:13px; }
+th, td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+th{ font-family:'Inter',sans-serif; font-weight:700; color:var(--navy); font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; background:#F8F7F3; }
+th.sortable{ cursor:pointer; user-select:none; }
+th.sortable:hover{ color:var(--burgundy); }
+tr:hover td{ background:#FAFAF6; }
+.star{ color:var(--gold); font-size:13px; }
+.badge{ display:inline-block; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:10px; letter-spacing:.3px; text-transform:uppercase; }
+.badge.exp{ background:#FBF3DC; color:#8A6D0B; }
+.badge.nov{ background:#EDEDE9; color:var(--muted); }
+.badge.guest{ background:#E9EEF6; color:var(--navy); }
+.badge.crit{ background:#F6E4EA; color:var(--burgundy); }
+.badge.multi{ background:#E3EDE7; color:#2E5C42; }
+.badge.inactive{ background:#EDEDE9; color:var(--muted); }
+.cell-never{ color:var(--danger); font-weight:600; }
+table.panorama-table th, table.panorama-table td{ text-align:center; border-left:1px solid var(--line); }
+table.panorama-table th:first-child, table.panorama-table td:first-child{ text-align:left; border-left:none; }
+td.cell-overdue{ color:#D9730D; font-weight:700; }
+td.cell-future{ color:#2E7D4F; font-style:italic; font-weight:400; }
+.cell-date{ color:var(--ink); }
+.muted{ color:var(--muted); }
+.name-cell{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.role-row{ display:grid; grid-template-columns:190px 1fr 90px; gap:10px; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line); }
+.role-row .role-label{ font-weight:600; color:var(--navy); font-size:13px; }
+.msel{ position:relative; }
+.msel-trigger{ width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:13.5px; font-family:'Inter',sans-serif; cursor:pointer; display:flex; justify-content:space-between; align-items:center; color:var(--ink); }
+.msel-trigger:hover{ border-color:var(--navy); }
+.msel-caret{ color:var(--muted); font-size:11px; margin-left:6px; }
+.msel-panel{ display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; max-height:260px; overflow-y:auto; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 6px 20px rgba(27,42,74,.18); z-index:60; }
+.msel-panel.msel-open{ display:block; }
+.msel-search{ width:100%; box-sizing:border-box; border:none; border-bottom:1px solid var(--line); padding:8px 12px; font-size:13px; font-family:'Inter',sans-serif; outline:none; position:sticky; top:0; background:#fff; z-index:1; }
+.msel-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 12px; font-size:13px; cursor:pointer; }
+.msel-row:hover{ background:#F0F2F8; }
+.msel-row-empty{ color:var(--muted); font-style:italic; }
+.msel-name{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.msel-date{ color:var(--muted); font-size:12px; flex-shrink:0; min-width:70px; text-align:right; }
+.msel-status{ flex-shrink:0; min-width:56px; font-size:11px; text-align:center; font-weight:600; }
+.msel-status-active{ color:var(--good); }
+.msel-status-inactive{ color:var(--muted); }
+.role-num{ display:inline-block; width:20px; height:20px; border-radius:50%; background:var(--navy); color:#fff; font-size:11px; text-align:center; line-height:20px; margin-right:8px; font-weight:700; }
+.speaker-block{ border:1px solid var(--line); border-radius:6px; padding:12px; margin-bottom:10px; background:#FCFBF8; }
+.warn-banner{ background:#FBEEEA; border:1px solid #E9C4B6; color:#8A3B1F; padding:10px 14px; border-radius:6px; font-size:13px; margin-bottom:14px; font-weight:600; }
+.dup-banner{ background:#FDF3D9; border:1px solid #E9D08A; color:#7A5B0B; padding:10px 14px; border-radius:6px; font-size:13px; margin-bottom:14px; font-weight:600; }
+.error-banner{ background:#FBEAEA; border:1px solid #E3A9A9; color:#8A1F1F; padding:10px 14px; border-radius:6px; font-size:13px; margin-bottom:14px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.modal-bg{ position:fixed; inset:0; background:rgba(27,42,74,.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 20px; overflow:auto; z-index:200; }
+.modal{ background:#fff; border-radius:8px; max-width:640px; width:100%; padding:24px 26px; position:relative; }
+.modal h2{ font-family:'Fraunces',serif; color:var(--navy); margin-top:0; padding-right:30px; }
+.close-x{ position:absolute; top:14px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:var(--muted); line-height:1; }
+.close-x:hover{ color:var(--danger); }
+.empty{ color:var(--muted); font-style:italic; padding:20px 0; text-align:center; }
+.session-item{ border:1px solid var(--line); border-radius:6px; padding:12px 16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+.session-item .date{ font-family:'Fraunces',serif; font-weight:600; color:var(--navy); font-size:15px; }
+.session-item .meta{ font-size:12px; color:var(--muted); margin-top:2px;}
+.small-note{ font-size:12px; color:var(--muted); margin-top:4px; }
+.subcard{ background:#FBFAF6; border:1px solid var(--line); border-radius:6px; padding:14px 16px; margin-top:18px; }
+.matrix-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:6px; }
+table.matrix-table{ border-collapse:collapse; width:max-content; font-size:12.5px; }
+table.matrix-table th, table.matrix-table td{ border:1px solid var(--line); padding:8px 12px; white-space:nowrap; text-align:left; vertical-align:top; }
+table.matrix-table th{ background:#F8F7F3; color:var(--navy); font-weight:700; }
+table.matrix-table th.sticky-col, table.matrix-table td.sticky-col{ position:sticky; left:0; background:#FBFAF6; z-index:2; min-width:190px; white-space:normal; font-weight:600; color:var(--navy); }
+table.matrix-table th.sticky-col{ background:#F0EEE6; z-index:3; }
+table.matrix-table td.matrix-cell{ cursor:pointer; }
+table.matrix-table td.matrix-cell:hover{ background:#F0F2F8; }
+</style>
+</head>
+<body>
+
+<div class="header-wrap">
+<header class="top">
+  <h1 id="header-title">goSessions</h1>
+  <span class="sub" id="header-sub">Control de funciones y programación</span>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="matriz">Matriz</button>
+  <button data-tab="panorama">Panorama</button>
+  <button data-tab="socios">Socios</button>
+  <button data-tab="config">Config</button>
+</nav>
+</div>
+<main id="main"></main>
+<div id="modal-slot"></div>
+
+<script>
+let roles = [];
+let members = [];
+let memberFields = [];
+let sessions = [];
+let clubData = { name:'', fields:{}, mesesSinFuncion:2 };
+let clubFields = [];
+let activeTab = 'matriz';
+let configSubTab = 'funciones';
+let editingSessionId = null;
+let editingRoleId = null;
+let lastSaveError = null;
+let sociosSortCol = 'name';
+let sociosSortDir = 'asc';
+let importMembersMsg = null;
+let matrixScrollLeft = null; // preserved horizontal scroll position in the Matriz tab across re-renders
+let panoramaSortCol = 'name';
+let panoramaSortDir = 'asc';
+
+const DEMO_SESSION_LIMIT = 10;
+
+const DEFAULT_ROLES = [
+  {id:'oficial', label:'Oficial de Asambleas', multiple:false},
+  {id:'toastmaster', label:'Toastmaster', multiple:false},
+  {id:'topicsmaster', label:'Topicsmaster', multiple:false},
+  {id:'orador', label:'Orador de Proyecto', multiple:true},
+  {id:'evaluador_proyecto', label:'Evaluador de Proyecto', multiple:true},
+  {id:'ambigu', label:'Ambigú', multiple:true},
+  {id:'cronometrador', label:'Cronometrador', multiple:false},
+  {id:'eval_gramatical', label:'Evaluador Gramatical', multiple:false},
+  {id:'eval_general', label:'Evaluador General', multiple:false}
+];
+
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+function roleLabel(id){ const r = roles.find(x=>x.id===id); return r ? r.label : id; }
+
+// ---------- local storage layer (no server — plain JSON file on disk) ----------
+const hasFSAPI = ('showOpenFilePicker' in window && 'showSaveFilePicker' in window);
+let fileHandle = null;
+let fileConnected = false;
+let unsavedChanges = false;
+let importError = null;
+
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open('tm-club-db', 1);
+    req.onupgradeneeded = ()=>{ req.result.createObjectStore('kv'); };
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+async function idbGetHandle(){
+  try{
+    const db = await idbOpen();
+    return await new Promise((resolve,reject)=>{
+      const tx = db.transaction('kv','readonly');
+      const r = tx.objectStore('kv').get('fileHandle');
+      r.onsuccess = ()=> resolve(r.result || null);
+      r.onerror = ()=> reject(r.error);
+    });
+  }catch(e){ return null; }
+}
+async function idbSetHandle(handle){
+  try{
+    const db = await idbOpen();
+    await new Promise((resolve,reject)=>{
+      const tx = db.transaction('kv','readwrite');
+      tx.objectStore('kv').put(handle, 'fileHandle');
+      tx.oncomplete = ()=> resolve();
+      tx.onerror = ()=> reject(tx.error);
+    });
+  }catch(e){}
+}
+
+function runSessionMigrations(){
+  sessions.forEach(s=>{
+    if(!s.assignments){
+      const a = {};
+      if(s.single){ Object.keys(s.single).forEach(k=>{ if(k!=='presidente') a[k] = s.single[k]; }); }
+      if(s.speakers){
+        a.orador = s.speakers.map(sp=>sp.orador).filter(Boolean);
+        a.evaluador_proyecto = s.speakers.map(sp=>sp.evaluador_proyecto).filter(Boolean);
+      }
+      if(s.ambigu){ a.ambigu = s.ambigu.filter(Boolean); }
+      s.assignments = a;
+      delete s.single; delete s.speakers; delete s.ambigu;
+    }
+    roles.forEach(r=>{
+      if(r.multiple && !Array.isArray(s.assignments[r.id])) s.assignments[r.id] = s.assignments[r.id] ? [s.assignments[r.id]] : [];
+    });
+  });
+  if(sessions.some(s=>s.number===undefined || s.number===null)){
+    const withDate = sessions.filter(s=>s.date).sort((a,b)=>a.date.localeCompare(b.date));
+    const withoutDate = sessions.filter(s=>!s.date);
+    withDate.concat(withoutDate).forEach((s,i)=>{ if(s.number===undefined || s.number===null) s.number = i+1; });
+  }
+}
+
+function applyData(data){
+  data = data || {};
+  roles = Array.isArray(data.roles) && data.roles.length ? data.roles : DEFAULT_ROLES.map(r=>({...r}));
+  members = Array.isArray(data.members) ? data.members : [];
+  members.forEach(m=>{ if(!m.fields) m.fields = {}; if(m.active===undefined) m.active = true; });
+  memberFields = Array.isArray(data.memberFields) ? data.memberFields : [];
+  memberFields.forEach(f=>{ if(f.visible===undefined) f.visible = true; });
+  sessions = Array.isArray(data.sessions) ? data.sessions : [];
+  clubData = data.clubData && typeof data.clubData==='object' ? data.clubData : {name:'', fields:{}};
+  if(!clubData.fields) clubData.fields = {};
+  if(clubData.mesesSinFuncion==null) clubData.mesesSinFuncion = 2;
+  clubFields = Array.isArray(data.clubFields) ? data.clubFields : [];
+  runSessionMigrations();
+}
+
+async function loadFromFile(){
+  try{
+    const file = await fileHandle.getFile();
+    const text = await file.text();
+    applyData(text.trim() ? JSON.parse(text) : {});
+    lastSaveError = null;
+  }catch(e){
+    lastSaveError = { message: 'No se pudo leer el archivo: ' + ((e && e.message) ? e.message : String(e)) };
+  }
+}
+async function tryReconnectFile(){
+  if(!hasFSAPI) return false;
+  const handle = await idbGetHandle();
+  if(!handle) return false;
+  fileHandle = handle;
+  try{
+    const perm = await handle.queryPermission({mode:'readwrite'});
+    if(perm==='granted'){ await loadFromFile(); fileConnected = true; return true; }
+  }catch(e){}
+  return false;
+}
+function buildDemoData(){
+  const roles = DEFAULT_ROLES.map(r=>({...r}));
+  const memberNames = [
+    ['Sofía Ramírez', true], ['Miguel Torres', false], ['Daniela Cruz', true],
+    ['Jorge Salinas', false], ['Paola Herrera', false], ['Ricardo Nuñez', true],
+    ['Karla Domínguez', false], ['Emilio Vargas', true], ['Renata Castillo', false],
+    ['Héctor Delgado', false], ['Ximena Rojas', true], ['Iván Paredes', false]
+  ];
+  const members = memberNames.map(([name,exp])=>({id:uid(), name, experienced:exp, fields:{}}));
+
+  const today = new Date();
+  const dow = today.getDay();
+  const diffToTue = (dow - 2 + 7) % 7;
+  const lastTue = new Date(today); lastTue.setDate(today.getDate()-diffToTue);
+  function isoDaysAgo(weeksAgo){ const d = new Date(lastTue); d.setDate(lastTue.getDate() - weeksAgo*7); return d.toISOString().slice(0,10); }
+  function isoWeeksAhead(weeksAhead){ const d = new Date(lastTue); d.setDate(lastTue.getDate() + weeksAhead*7); return d.toISOString().slice(0,10); }
+
+  const singleRoleIds = ['oficial','toastmaster','topicsmaster','cronometrador','eval_gramatical','eval_general'];
+  const sessions = [];
+  let num = 1;
+  for(let i=6;i>=0;i--){
+    const s = { id: uid(), date: isoDaysAgo(i), number: num, assignments: {} };
+    roles.forEach(r=>{ s.assignments[r.id] = r.multiple ? [] : null; });
+    const base = (6-i);
+    singleRoleIds.forEach((rid, ridx)=>{
+      const m = members[(base + ridx*2) % members.length];
+      s.assignments[rid] = { type:'member', id:m.id };
+    });
+    const sp1 = members[(base+1)%members.length];
+    const sp2 = members[(base+5)%members.length];
+    s.assignments['orador'] = [{type:'member', id:sp1.id}, {type:'member', id:sp2.id}];
+    const ev1 = members[(base+7)%members.length];
+    const ev2 = members[(base+9)%members.length];
+    s.assignments['evaluador_proyecto'] = [{type:'member', id:ev1.id}, {type:'member', id:ev2.id}];
+    const amb = members[(base+3)%members.length];
+    s.assignments['ambigu'] = [{type:'member', id:amb.id}];
+    sessions.push(s);
+    num++;
+  }
+  const s8 = { id: uid(), date: isoWeeksAhead(1), number: num, assignments: {} };
+  roles.forEach(r=>{ s8.assignments[r.id] = r.multiple ? [] : null; });
+  s8.assignments['toastmaster'] = { type:'member', id: members[2].id };
+  s8.assignments['topicsmaster'] = { type:'member', id: members[7].id };
+  s8.assignments['orador'] = [{type:'member', id:members[4].id}];
+  sessions.push(s8); num++;
+
+  const s9 = { id: uid(), date: isoWeeksAhead(2), number: num, assignments: {} };
+  roles.forEach(r=>{ s9.assignments[r.id] = r.multiple ? [] : null; });
+  sessions.push(s9);
+
+  return {
+    roles, members, memberFields: [], sessions,
+    clubData: { name: 'Club Demo Toastmasters', fields:{}, mesesSinFuncion: 2 },
+    clubFields: []
+  };
+}
+
+async function initApp(){
+  let reconnected = false;
+  if(hasFSAPI) reconnected = await tryReconnectFile();
+  if(!reconnected){
+    applyData(buildDemoData());
+  }
+  render();
+}
+async function persist(){
+  unsavedChanges = true;
+  if(hasFSAPI && fileHandle && fileConnected){
+    try{
+      const data = { roles, members, memberFields, sessions, clubData, clubFields, guardadoEn: new Date().toISOString() };
+      const writable = await fileHandle.createWritable();
+      await writable.write(JSON.stringify(data, null, 2));
+      await writable.close();
+      unsavedChanges = false;
+      lastSaveError = null;
+    }catch(e){
+      lastSaveError = { message: (e && e.message) ? e.message : String(e) };
+    }
+  }
+}
+async function saveRoles(){ await persist(); }
+async function saveMembers(){ await persist(); }
+async function saveMemberFields(){ await persist(); }
+async function saveSessions(){ await persist(); }
+async function saveClubData(){ await persist(); }
+
+async function connectNewFile(){
+  try{
+    const handle = await window.showSaveFilePicker({ suggestedName:'goSessions-data.json', types:[{description:'JSON', accept:{'application/json':['.json']}}] });
+    fileHandle = handle; fileConnected = true;
+    await idbSetHandle(handle);
+    await persist();
+    render();
+  }catch(e){}
+}
+async function connectExistingFile(){
+  try{
+    const [handle] = await window.showOpenFilePicker({ types:[{description:'JSON', accept:{'application/json':['.json']}}] });
+    const perm = await handle.requestPermission({mode:'readwrite'});
+    if(perm!=='granted') return;
+    fileHandle = handle; fileConnected = true;
+    await idbSetHandle(handle);
+    await loadFromFile();
+    render();
+  }catch(e){}
+}
+async function reconnectFile(){
+  if(!fileHandle) return;
+  try{
+    const perm = await fileHandle.requestPermission({mode:'readwrite'});
+    if(perm==='granted'){ fileConnected = true; await loadFromFile(); render(); }
+  }catch(e){}
+}
+function disconnectFile(){ fileHandle = null; fileConnected = false; idbSetHandle(null); render(); }
+
+function exportBackup(){
+  const data = { roles, members, memberFields, sessions, clubData, clubFields, guardadoEn: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `goSessions-data-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  unsavedChanges = false;
+  render();
+}
+function importBackupFile(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{ applyData(JSON.parse(reader.result)); importError = null; unsavedChanges = false; render(); }
+    catch(e){ importError = 'El archivo elegido no es un respaldo válido de esta app.'; render(); }
+  };
+  reader.readAsText(file);
+}
+
+function renderStorageBanner(){
+  let html = `<div class="warn-banner" style="background:#EAF3EC; border-color:#BFE0C8; color:#1F5C34;">
+    ✨ Estás viendo una <strong>demo</strong> con datos de ejemplo de un club ficticio. Haz clic en cualquier celda de la Matriz para ver cómo se asigna una función — prueba la Sesión N° 9, todavía está vacía.
+  </div>`;
+  if(hasFSAPI){
+    if(fileConnected){
+      html += `<div class="row" style="margin-bottom:14px; font-size:12.5px; color:var(--muted); align-items:center;">
+        <span>💾 Guardando automáticamente en <strong>${escapeHtml(fileHandle.name||'archivo de datos')}</strong></span>
+        <button class="btn secondary small" data-action="export-backup">Descargar copia</button>
+        <button class="btn secondary small" data-action="disconnect-file">Cambiar archivo</button>
+      </div>`;
+    } else if(fileHandle){
+      html += `<div class="warn-banner">⚠ Se necesita volver a dar permiso para guardar en tu archivo de datos. <button class="btn small" data-action="reconnect-file" style="margin-left:8px;">Reconectar</button></div>`;
+    } else {
+      html += `<div class="row" style="margin-bottom:14px; font-size:12.5px; color:var(--muted); align-items:center;">
+        <span>¿Te gustó lo que ves? Usa la versión completa, sin límite de sesiones, con los datos reales de tu club.</span>
+        <a class="btn small" href="app.html" style="text-decoration:none;">Ir a la versión completa →</a>
+      </div>`;
+    }
+    return html;
+  }
+  html += `<div class="row" style="margin-bottom:14px;">
+    <span class="muted" style="font-size:12.5px;">Este navegador no guarda directamente en un archivo (Chrome o Edge sí lo permiten).</span>
+    <button class="btn small" data-action="export-backup">Descargar copia</button>
+    <label class="btn secondary small" style="cursor:pointer;">Cargar copia<input type="file" accept="application/json" id="import-file-input" style="display:none;"></label>
+  </div>`;
+  if(importError) html += `<div class="error-banner"><span>⚠ ${escapeHtml(importError)}</span></div>`;
+  return html;
+}
+
+// ---------- session/role helpers ----------
+function newSession(date, number){
+  const a = {};
+  roles.forEach(r=>{ a[r.id] = r.multiple ? [] : null; });
+  return { id: uid(), date: date || '', number: number, assignments: a };
+}
+function nextSuggestedNumber(){
+  const max = sessions.reduce((m,s)=> Math.max(m, Number(s.number)||0), 0);
+  return max + 1;
+}
+function occurrencesForRole(roleId){
+  const out = [];
+  sessions.forEach(s=>{
+    if(!s.date) return;
+    const val = s.assignments ? s.assignments[roleId] : null;
+    if(Array.isArray(val)) val.forEach(slot=>{ if(slot) out.push({slot, date:s.date}); });
+    else if(val) out.push({slot:val, date:s.date});
+  });
+  return out;
+}
+function lastDateForMember(memberId, roleId){
+  const occ = occurrencesForRole(roleId).filter(o=>o.slot.type==='member' && o.slot.id===memberId);
+  if(occ.length===0) return null;
+  return occ.map(o=>o.date).sort().slice(-1)[0];
+}
+function memberHistory(memberId){
+  const list = [];
+  sessions.forEach(s=>{
+    if(!s.date || !s.assignments) return;
+    Object.keys(s.assignments).forEach(roleId=>{
+      const val = s.assignments[roleId];
+      if(Array.isArray(val)) val.forEach(slot=>{ if(slot && slot.type==='member' && slot.id===memberId) list.push({date:s.date, roleId}); });
+      else if(val && val.type==='member' && val.id===memberId) list.push({date:s.date, roleId});
+    });
+  });
+  return list.sort((a,b)=> b.date.localeCompare(a.date));
+}
+function lastPerformed(memberId){
+  const today = new Date().toISOString().slice(0,10);
+  return memberHistory(memberId).find(h=> h.date <= today) || null;
+}
+function suggestionsForRole(roleId){
+  return members.map(m=>{
+    const last = lastDateForMember(m.id, roleId);
+    return {member:m, last};
+  }).sort((a,b)=>{
+    const av = a.last || '0000-00-00';
+    const bv = b.last || '0000-00-00';
+    return av.localeCompare(bv);
+  });
+}
+function fmtDate(d){
+  if(!d) return '—';
+  const [y,mo,da] = d.split('-');
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${da} ${meses[parseInt(mo,10)-1]} ${y}`;
+}
+function monthsSince(dateStr){
+  const d = new Date(dateStr+'T00:00:00');
+  const now = new Date();
+  let months = (now.getFullYear()-d.getFullYear())*12 + (now.getMonth()-d.getMonth());
+  if(now.getDate() < d.getDate()) months--;
+  return months;
+}
+function sortedSessionsByNumberDesc(){
+  return sessions.slice().sort((a,b)=> (Number(b.number)||0) - (Number(a.number)||0));
+}
+function moveRole(id, dir){
+  const idx = roles.findIndex(r=>r.id===id);
+  if(idx<0) return;
+  const swapWith = dir==='up' ? idx-1 : idx+1;
+  if(swapWith<0 || swapWith>=roles.length) return;
+  const tmp = roles[idx]; roles[idx]=roles[swapWith]; roles[swapWith]=tmp;
+}
+
+function escapeHtml(str){
+  return (str||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function slotDisplay(slot){
+  if(!slot) return '';
+  if(slot.type==='guest') return `${escapeHtml(slot.name)} <span class="badge guest">Invitado</span>`;
+  const m = members.find(x=>x.id===slot.id);
+  if(!m) return '<span class="muted">(socio eliminado)</span>';
+  return (m.experienced ? '★ ' : '') + escapeHtml(m.name);
+}
+
+// ---------- rendering ----------
+function updateHeader(){
+  const title = document.getElementById('header-title');
+  const sub = document.getElementById('header-sub');
+  if(title) title.textContent = clubData.name ? clubData.name : 'goSessions';
+  if(sub) sub.textContent = clubData.name ? 'goSessions — Control de funciones y programación' : 'Control de funciones y programación';
+}
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.tab===activeTab);
+  });
+  const main = document.getElementById('main');
+  if(activeTab==='matriz'){
+    const existingWrap = document.getElementById('matrix-scroll');
+    if(existingWrap) matrixScrollLeft = existingWrap.scrollLeft;
+  }
+  let html = '';
+  html += renderStorageBanner();
+  if(lastSaveError){
+    html += `<div class="error-banner"><span>⚠ No se pudieron guardar los últimos cambios (${escapeHtml(lastSaveError.message)}).</span><button class="btn small" data-action="retry-save">Reintentar</button></div>`;
+  }
+  if(activeTab==='matriz') html += renderMatriz();
+  else if(activeTab==='panorama') html += renderPanorama();
+  else if(activeTab==='socios') html += renderSocios();
+  else if(activeTab==='config') html += renderConfig();
+  html += renderDemoCTA();
+  main.innerHTML = html;
+  updateHeader();
+  attachHandlers();
+  if(activeTab==='matriz') setupMatrixScroll();
+}
+
+function renderDemoCTA(){
+  return `<div class="card" style="text-align:center; background:#FBF3DC; border-color:#E9D08A;">
+    <h2 style="margin-bottom:6px;">¿Quieres esto para tu club?</h2>
+    <p class="small-note" style="margin-bottom:14px;">Úsala tú mismo sin límite de sesiones, o contáctame y te ayudo a configurarla con las funciones y socios reales de tu club.</p>
+    <div class="row" style="justify-content:center;">
+      <a class="btn" href="app.html" style="text-decoration:none;">Ir a la versión completa →</a>
+      <a class="btn secondary" href="https://wa.me/526141429044" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp: +52 614-142-9044</a>
+      <a class="btn secondary" href="mailto:arturogomexcuu@gmail.com" style="text-decoration:none;">arturogomexcuu@gmail.com</a>
+    </div>
+  </div>`;
+}
+
+function panoramaSortArrow(col){ return panoramaSortCol===col ? (panoramaSortDir==='asc'?' ▲':' ▼') : ''; }
+function sortPanoramaMembers(list){
+  const col = panoramaSortCol, dir = panoramaSortDir;
+  const arr = list.slice();
+  arr.sort((a,b)=>{
+    let av, bv;
+    if(col==='name'){ av=a.name.toLowerCase(); bv=b.name.toLowerCase(); }
+    else { av = lastDateForMember(a.id, col) || '0000-00-00'; bv = lastDateForMember(b.id, col) || '0000-00-00'; }
+    if(av<bv) return dir==='asc'?-1:1;
+    if(av>bv) return dir==='asc'?1:-1;
+    return 0;
+  });
+  return arr;
+}
+function renderPanorama(){
+  if(members.length===0) return `<div class="card"><h2>Panorama de funciones</h2><div class="empty">Aún no hay socios registrados. Ve a la pestaña "Socios" para agregar el primero.</div></div>`;
+  if(roles.length===0) return `<div class="card"><h2>Panorama de funciones</h2><div class="empty">Aún no hay funciones configuradas. Ve a Config → Funciones.</div></div>`;
+  let head = `<tr><th class="sortable" data-panorama-sort-col="name">Socio${panoramaSortArrow('name')}</th>` + roles.map(r=>`<th class="sortable" data-panorama-sort-col="${r.id}">${escapeHtml(r.label)}${panoramaSortArrow(r.id)}</th>`).join('') + `</tr>`;
+  let rows = sortPanoramaMembers(members.filter(m=>m.active!==false)).map(m=>{
+    const today = new Date().toISOString().slice(0,10);
+    const cells = roles.map(r=>{
+      const last = lastDateForMember(m.id, r.id);
+      if(!last) return `<td class="cell-never">—</td>`;
+      if(last > today) return `<td class="cell-date cell-future">${fmtDate(last)}</td>`;
+      const overdue = monthsSince(last) >= (clubData.mesesSinFuncion!=null?clubData.mesesSinFuncion:2);
+      return `<td class="cell-date${overdue?' cell-overdue':''}">${fmtDate(last)}</td>`;
+    }).join('');
+    const badge = m.experienced ? `<span class="star">★</span>` : '';
+    return `<tr><td><div class="name-cell"><button class="btn secondary icon" data-action="ver-historial" data-id="${m.id}">Historial</button> ${badge} ${escapeHtml(m.name)}</div></td>${cells}</tr>`;
+  }).join('');
+  return `
+  <div class="card">
+    <h2>Panorama de funciones por socio</h2>
+    <p class="small-note">Última vez que cada socio realizó cada función. <span class="star">★</span> = socio experimentado. En rojo, funciones que el socio nunca ha realizado.</p>
+    <div style="overflow-x:auto;"><table class="panorama-table">${head}${rows}</table></div>
+  </div>`;
+}
+
+function sortArrow(col){ return sociosSortCol===col ? (sociosSortDir==='asc'?' ▲':' ▼') : ''; }
+function sortMembersList(list){
+  const col = sociosSortCol, dir = sociosSortDir;
+  const arr = list.slice();
+  arr.sort((a,b)=>{
+    let av, bv;
+    if(col==='name'){ av=a.name.toLowerCase(); bv=b.name.toLowerCase(); }
+    else if(col==='lastRole'){ const la=lastPerformed(a.id), lb=lastPerformed(b.id); av= la?roleLabel(la.roleId).toLowerCase():''; bv= lb?roleLabel(lb.roleId).toLowerCase():''; }
+    else if(col==='lastDate'){ const la=lastPerformed(a.id), lb=lastPerformed(b.id); av= la?la.date:''; bv= lb?lb.date:''; }
+    else { av = ((a.fields&&a.fields[col])||'').toLowerCase(); bv = ((b.fields&&b.fields[col])||'').toLowerCase(); }
+    if(av<bv) return dir==='asc'?-1:1;
+    if(av>bv) return dir==='asc'?1:-1;
+    return 0;
+  });
+  return arr;
+}
+
+function renderSocios(){
+  const visibleFields = memberFields.filter(f=>f.visible!==false);
+  let head = `<tr>
+    <th class="sortable" data-sort-col="name">Nombre${sortArrow('name')}</th>
+    ${visibleFields.map(f=>`<th class="sortable" data-sort-col="${f.id}">${escapeHtml(f.label)}${sortArrow(f.id)}</th>`).join('')}
+    <th class="sortable" data-sort-col="lastRole">Última función${sortArrow('lastRole')}</th>
+    <th class="sortable" data-sort-col="lastDate">Fecha${sortArrow('lastDate')}</th>
+    <th>Acciones</th>
+  </tr>`;
+  const sorted = sortMembersList(members);
+  let rows = sorted.map(m=>{
+    const fieldCells = visibleFields.map(f=>`<td>${escapeHtml((m.fields&&m.fields[f.id])||'')}</td>`).join('');
+    const badge = m.experienced ? `<span class="star">★</span> ` : '';
+    const lp = lastPerformed(m.id);
+    const inactiveBadge = m.active===false ? ' <span class="badge inactive">Inactivo</span>' : '';
+    return `<tr>
+      <td><div class="name-cell"><button class="btn secondary icon" data-action="ver-historial" data-id="${m.id}">Historial</button> ${badge}${escapeHtml(m.name)}${inactiveBadge}</div></td>
+      ${fieldCells}
+      <td>${lp?escapeHtml(roleLabel(lp.roleId)):'<span class="muted">Nunca</span>'}</td>
+      <td>${lp?fmtDate(lp.date):'—'}</td>
+      <td>
+        <button class="btn secondary small" data-action="edit-member" data-id="${m.id}">Editar</button>
+        <button class="btn danger small" data-action="del-member" data-id="${m.id}">Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+  if(members.length===0) rows = `<tr><td colspan="${3+visibleFields.length}"><div class="empty">Sin socios todavía.</div></td></tr>`;
+
+  return `
+  <div class="card">
+    <h2>Socios del club</h2>
+    <div class="row" style="margin-bottom:10px;">
+      <button class="btn" data-action="open-add-member">+ Agregar socio</button>
+      <label class="btn secondary small" style="cursor:pointer;">Importar desde Excel<input type="file" accept=".xlsx,.xls" id="import-members-xlsx" style="display:none;"></label>
+    </div>
+    <p class="small-note" style="margin-top:-4px; margin-bottom:12px;">El archivo debe traer el nombre de cada socio en la columna A, un nombre por renglón.</p>
+    ${importMembersMsg ? `<div class="dup-banner">${escapeHtml(importMembersMsg)}</div>` : ''}
+    <div style="overflow-x:auto;"><table>${head}${rows}</table></div>
+  </div>`;
+}
+
+function renderCamposSocioCard(){
+  const fieldRows = memberFields.map(f=>`<tr>
+      <td><input type="text" class="field-inline" value="${escapeHtml(f.label)}" data-action="rename-field" data-id="${f.id}" style="max-width:220px;"></td>
+      <td><label class="chk"><input type="checkbox" data-action="toggle-field-visible" data-id="${f.id}" ${f.visible!==false?'checked':''}> Mostrar en la tabla</label></td>
+      <td><button class="btn danger small" data-action="del-field" data-id="${f.id}">Eliminar</button></td>
+    </tr>`).join('');
+  return `
+  <div class="card">
+    <h2>Campos Adicionales por Socio</h2>
+    <p class="small-note">Agrega los datos que tu club quiera llevar por socio (domicilio, teléfono, Pathway 1, Pathway 2, correo, etc.). Desmarca "Mostrar en la tabla" para un campo que quieras guardar pero no ver como columna en la lista de Socios (seguirá disponible al editar cada socio). El nombre siempre se muestra.</p>
+    <div class="row" style="margin:14px 0 16px;">
+      <input type="text" id="new-field-label" placeholder="Nombre del campo (ej. Teléfono)">
+      <button class="btn" data-action="add-field">Agregar campo</button>
+    </div>
+    ${memberFields.length ? `<table><tr><th>Campo</th><th>Columna visible</th><th>Acciones</th></tr>${fieldRows}</table>` : '<div class="empty">Sin campos personalizados todavía.</div>'}
+  </div>`;
+}
+
+function renderFuncionesCard(){
+  let rows = roles.map((r,idx)=>{
+    if(editingRoleId===r.id){
+      return `<tr>
+        <td><input type="text" value="${escapeHtml(r.label)}" id="edit-role-label"></td>
+        <td><label class="chk"><input type="checkbox" id="edit-role-multi" ${r.multiple?'checked':''}> Varias personas</label></td>
+        <td>
+          <button class="btn small" data-action="save-role" data-id="${r.id}">Guardar</button>
+          <button class="btn secondary small" data-action="cancel-role-edit">Cancelar</button>
+        </td>
+      </tr>`;
+    }
+    return `<tr>
+      <td>
+        <button class="btn secondary tiny" data-action="move-role-up" data-id="${r.id}" ${idx===0?'disabled style="opacity:.3;"':''}>▲</button>
+        <button class="btn secondary tiny" data-action="move-role-down" data-id="${r.id}" ${idx===roles.length-1?'disabled style="opacity:.3;"':''}>▼</button>
+        <span class="role-num">${idx+1}</span>${escapeHtml(r.label)}
+      </td>
+      <td>${r.multiple ? '<span class="badge multi">Varias personas</span>' : '<span class="muted">Una persona</span>'}</td>
+      <td>
+        <button class="btn secondary small" data-action="edit-role" data-id="${r.id}">Editar</button>
+        <button class="btn danger small" data-action="del-role" data-id="${r.id}">Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+  if(roles.length===0) rows = `<tr><td colspan="3"><div class="empty">Sin funciones configuradas.</div></td></tr>`;
+
+  return `
+  <div class="card">
+    <h2>Funciones del club</h2>
+    <p class="small-note">Cada club define sus propias funciones. Usa ▲/▼ para cambiar el orden — así aparecerán en el Panorama y en la Matriz. Marca "Varias personas" para funciones como Oradores, Evaluadores de proyecto o Ambigú.</p>
+    <div class="row" style="margin:14px 0 16px;">
+      <input type="text" id="new-role-label" placeholder="Nombre de la nueva función">
+      <label class="chk"><input type="checkbox" id="new-role-multi"> Varias personas</label>
+      <button class="btn" data-action="add-role">Agregar función</button>
+    </div>
+    <table><tr><th>Función</th><th>Personas</th><th>Acciones</th></tr>${rows}</table>
+  </div>`;
+}
+
+function renderSesionesCard(){
+  let list = sortedSessionsByNumberDesc().map(s=>{
+    let filled = 0;
+    roles.forEach(r=>{
+      const val = s.assignments[r.id];
+      if(Array.isArray(val)) filled += val.filter(Boolean).length; else if(val) filled += 1;
+    });
+    return `<div class="session-item">
+      <div>
+        <div class="date">Sesión N° ${s.number!=null?s.number:'—'} — ${s.date ? fmtDate(s.date) : '(sin fecha)'}</div>
+        <div class="meta">${filled} función(es) asignada(s)</div>
+      </div>
+      <div>
+        <button class="btn secondary small" data-action="edit-session" data-id="${s.id}">Abrir</button>
+        <button class="btn danger small" data-action="del-session" data-id="${s.id}">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+  if(sessions.length===0) list = `<div class="empty">No hay sesiones registradas todavía. Puedes crear una desde la pestaña Matriz.</div>`;
+
+  const editingSession = editingSessionId ? sessions.find(s=>s.id===editingSessionId) : null;
+  const editorHtml = editingSession ? renderSessionEditor(editingSession) : '';
+
+  return `
+  <div class="card">
+    <h2>Sesiones</h2>
+    <p class="small-note">Ordenadas de la sesión N° más alta a la más baja. Para asignar funciones celda por celda, usa la pestaña Matriz.</p>
+    <div class="row" style="margin:10px 0 16px;">
+      <label>N° <input type="text" inputmode="numeric" id="new-session-number" value="${nextSuggestedNumber()}" style="width:70px;"></label>
+      <input type="date" id="new-session-date">
+      <button class="btn" data-action="add-session">Nueva sesión</button>
+    </div>
+    ${list}
+  </div>
+  ${editorHtml}`;
+}
+
+function renderClubCard(){
+  const fieldRows = clubFields.map(f=>`<tr>
+      <td><input type="text" class="field-inline" value="${escapeHtml(f.label)}" data-action="rename-club-field" data-id="${f.id}" style="max-width:220px;"></td>
+      <td><button class="btn danger small" data-action="del-club-field" data-id="${f.id}">Eliminar</button></td>
+    </tr>`).join('');
+  const fieldInputs = clubFields.map(f=>`
+    <div class="row" style="margin-top:8px;">
+      <label style="min-width:160px;">${escapeHtml(f.label)}</label>
+      <input type="text" id="club-field-${f.id}" value="${escapeHtml((clubData.fields&&clubData.fields[f.id])||'')}" style="flex:1;" data-action="club-field-value" data-id="${f.id}">
+    </div>`).join('');
+
+  return `
+  <div class="card">
+    <h2>Datos del club</h2>
+    <div class="row">
+      <label style="min-width:160px;">Nombre del club</label>
+      <input type="text" id="club-name-input" value="${escapeHtml(clubData.name||'')}" style="flex:1;" data-action="club-name-value">
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <label style="min-width:160px;">Número de meses sin función</label>
+      <input type="text" inputmode="numeric" id="club-meses-input" value="${clubData.mesesSinFuncion!=null?clubData.mesesSinFuncion:2}" style="width:80px;" data-action="club-meses-value">
+    </div>
+    <p class="small-note" style="margin-left:168px; margin-top:-6px;">En Panorama, las fechas con más meses que este número se resaltan en naranja y negritas.</p>
+    ${fieldInputs}
+    <div class="subcard">
+      <h3 style="margin-top:0;">Campos adicionales del club</h3>
+      <p class="small-note">Agrega otros datos del club que quieras llevar (número de club, distrito, división, correo, etc.).</p>
+      <div class="row" style="margin:10px 0;">
+        <input type="text" id="new-club-field-label" placeholder="Nombre del campo">
+        <button class="btn secondary small" data-action="add-club-field">Agregar campo</button>
+      </div>
+      ${clubFields.length ? `<table><tr><th>Campo</th><th>Acciones</th></tr>${fieldRows}</table>` : '<div class="empty">Sin campos adicionales todavía.</div>'}
+    </div>
+  </div>`;
+}
+
+function renderConfig(){
+  const tabs = [ {id:'funciones', label:'Funciones'}, {id:'sesiones', label:'Sesiones'}, {id:'campos-socio', label:'Campos Adicionales por Socio'}, {id:'club', label:'Datos del Club'}, {id:'acerca', label:'Acerca de'} ];
+  const nav = tabs.map(t=>`<button class="btn ${configSubTab===t.id?'':'secondary'} small" data-action="config-sub" data-sub="${t.id}">${t.label}</button>`).join(' ');
+  let body = '';
+  if(configSubTab==='funciones') body = renderFuncionesCard();
+  else if(configSubTab==='sesiones') body = renderSesionesCard();
+  else if(configSubTab==='campos-socio') body = renderCamposSocioCard();
+  else if(configSubTab==='club') body = renderClubCard();
+  else body = renderAcercaCard();
+  return `<div class="row" style="margin-bottom:16px;">${nav}</div>${body}`;
+}
+
+function renderAcercaCard(){
+  return `
+  <div class="card">
+    <h2>Acerca de</h2>
+    <p class="small-note" style="margin-bottom:16px;">goSessions — control de funciones y programación para clubes Toastmasters.</p>
+    <table>
+      <tr><td style="font-weight:600; color:var(--navy); width:160px;">Creado por</td><td>Arturo goMEX</td></tr>
+      <tr><td style="font-weight:600; color:var(--navy);">WhatsApp</td><td>+52 614-142-9044</td></tr>
+      <tr><td style="font-weight:600; color:var(--navy);">Email</td><td>arturogomexcuu@gmail.com</td></tr>
+      <tr><td style="font-weight:600; color:var(--navy);">Club</td><td>Canaco Chihuahua</td></tr>
+    </table>
+  </div>`;
+}
+
+function buildSelectOptions(roleId, currentSlot){
+  const sugg = suggestionsForRole(roleId);
+  let opts = `<option value="">— Sin asignar —</option>`;
+  sugg.forEach(({member, last})=>{
+    const star = member.experienced ? '★ ' : '';
+    const lastTxt = last ? fmtDate(last) : '';
+    const selected = (currentSlot && currentSlot.type==='member' && currentSlot.id===member.id) ? 'selected' : '';
+    opts += `<option value="${member.id}" ${selected}>${star}${escapeHtml(member.name)}${lastTxt?' — '+lastTxt:''}</option>`;
+  });
+  return opts;
+}
+
+// Wraps a hidden native <select> (kept for value-storage/compatibility) with a custom
+// two-column dropdown: member name on the left, last-performed date right-aligned,
+// blank (not "nunca la ha realizado") when the member has never done it.
+function wrapSelectWithDropdown(selectHtml, role, slot){
+  const current = (slot && slot.type==='member') ? members.find(m=>m.id===slot.id) : null;
+  const triggerLabel = current ? escapeHtml((current.experienced?'★ ':'')+current.name) : '<span class="muted">— Sin asignar —</span>';
+  const sugg = suggestionsForRole(role.id);
+  const rows = [`<div class="msel-row msel-row-empty" data-msel-value="">— Sin asignar —</div>`]
+    .concat(sugg.map(({member, last})=>{
+      const label = (member.experienced?'★ ':'')+member.name;
+      const dateTxt = last ? fmtDate(last) : '';
+      const statusTxt = member.active===false ? 'Inactivo' : '';
+      const statusClass = member.active===false ? 'msel-status-inactive' : '';
+      return `<div class="msel-row" data-msel-value="${member.id}" data-msel-label="${escapeHtml(label)}"><span class="msel-name">${escapeHtml(label)}</span><span class="msel-status ${statusClass}">${statusTxt}</span><span class="msel-date">${dateTxt}</span></div>`;
+    })).join('');
+  return `<div class="msel">
+    <button type="button" class="msel-trigger">${triggerLabel} <span class="msel-caret">▾</span></button>
+    <div class="msel-panel">
+      <input type="text" class="msel-search" placeholder="Escribe para buscar...">
+      ${rows}
+    </div>
+    ${selectHtml}
+  </div>`;
+}
+
+function normalizeSearch(s){
+  return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+}
+
+// Wires up open/close, type-to-search, and row-selection behavior for every .msel widget within container.
+function wireMemberDropdowns(container){
+  container.querySelectorAll('.msel-trigger').forEach(btn=>{
+    btn.onclick = (ev)=>{
+      ev.stopPropagation();
+      const panel = btn.parentElement.querySelector('.msel-panel');
+      const wasOpen = panel.classList.contains('msel-open');
+      document.querySelectorAll('.msel-panel.msel-open').forEach(p=>p.classList.remove('msel-open'));
+      if(!wasOpen){
+        panel.classList.add('msel-open');
+        const search = panel.querySelector('.msel-search');
+        if(search){
+          search.value = '';
+          panel.querySelectorAll('.msel-row').forEach(r=>{ r.style.display=''; });
+          setTimeout(()=> search.focus(), 0);
+        }
+      }
+    };
+  });
+  container.querySelectorAll('.msel-panel').forEach(panel=>{
+    panel.onclick = (ev)=> ev.stopPropagation();
+  });
+  container.querySelectorAll('.msel-search').forEach(inp=>{
+    inp.oninput = ()=>{
+      const q = normalizeSearch(inp.value);
+      const panel = inp.closest('.msel-panel');
+      panel.querySelectorAll('.msel-row').forEach(row=>{
+        if(row.dataset.mselValue===''){ row.style.display=''; return; }
+        const label = normalizeSearch(row.dataset.mselLabel || row.textContent);
+        row.style.display = label.includes(q) ? '' : 'none';
+      });
+    };
+    inp.onkeydown = (ev)=>{
+      const panel = inp.closest('.msel-panel');
+      if(ev.key==='Escape'){ panel.classList.remove('msel-open'); }
+      else if(ev.key==='Enter'){
+        ev.preventDefault();
+        const firstVisible = [...panel.querySelectorAll('.msel-row')].find(r=> r.style.display!=='none' && r.dataset.mselValue!=='');
+        if(firstVisible) firstVisible.click();
+      }
+    };
+  });
+  container.querySelectorAll('.msel-row').forEach(row=>{
+    row.onclick = (ev)=>{
+      ev.stopPropagation();
+      const wrap = row.closest('.msel');
+      const select = wrap.querySelector('select');
+      const trigger = wrap.querySelector('.msel-trigger');
+      const panel = wrap.querySelector('.msel-panel');
+      const val = row.dataset.mselValue || '';
+      select.value = val;
+      trigger.innerHTML = (val ? row.dataset.mselLabel : '<span class="muted">— Sin asignar —</span>') + ' <span class="msel-caret">▾</span>';
+      panel.classList.remove('msel-open');
+      select.dispatchEvent(new Event('change', {bubbles:true}));
+    };
+  });
+}
+
+function renderRoleRow(role, slot, dataAttrs, labelOverride){
+  const isGuest = slot && slot.type==='guest';
+  const idx = roles.findIndex(r=>r.id===role.id);
+  const selectHtml = `<select data-role-select="${role.id}" ${dataAttrs} style="display:none">${buildSelectOptions(role.id, slot)}</select>`;
+  return `
+  <div class="role-row">
+    <div class="role-label"><span class="role-num">${idx+1}</span>${labelOverride||role.label}</div>
+    <div>
+      <div ${isGuest?'style="display:none"':''}>${wrapSelectWithDropdown(selectHtml, role, slot)}</div>
+      <input type="text" placeholder="Nombre del invitado" ${isGuest?'':'style="display:none"'} value="${isGuest?escapeHtml(slot.name):''}" data-role-guest="${role.id}" ${dataAttrs}>
+    </div>
+    <label class="chk"><input type="checkbox" ${isGuest?'checked':''} data-role-toggle="${role.id}" ${dataAttrs}> Invitado</label>
+  </div>`;
+}
+
+function renderSessionEditor(s){
+  if(!s) return '';
+  const allSlots = [];
+  roles.forEach(r=>{
+    const val = s.assignments[r.id];
+    if(Array.isArray(val)) val.forEach(slot=>{ if(slot && slot.type==='member') allSlots.push(slot.id); });
+    else if(val && val.type==='member') allSlots.push(val.id);
+  });
+  const seen = {}, dups = new Set();
+  allSlots.forEach(id=>{ if(seen[id]) dups.add(id); seen[id]=true; });
+  const dupNames = [...dups].map(id=>{ const m=members.find(x=>x.id===id); return m?m.name:''; }).filter(Boolean);
+
+  let sectionsHtml = roles.map(r=>{
+    if(!r.multiple) return renderRoleRow(r, s.assignments[r.id], '');
+    const slots = s.assignments[r.id] || [];
+    const items = slots.map((slot, idx)=>`<div class="speaker-block">
+        <div class="row" style="justify-content:space-between;"><strong style="color:var(--navy);">${escapeHtml(r.label)} ${idx+1}</strong>
+        <button class="btn danger small" data-action="remove-multi" data-role="${r.id}" data-idx="${idx}">Quitar</button></div>
+        ${renderRoleRow(r, slot, `data-multi-idx="${idx}"`, 'Encargado(a)')}
+      </div>`).join('');
+    return `<h3>${escapeHtml(r.label)}</h3>${items || '<p class="small-note">Sin encargados asignados todavía.</p>'}
+      <button class="btn secondary small" data-action="add-multi" data-role="${r.id}">+ Agregar a ${escapeHtml(r.label)}</button>`;
+  }).join('');
+
+  return `
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="margin:0;">Sesión N° ${s.number!=null?s.number:'—'} — ${s.date?fmtDate(s.date):'(sin fecha)'}</h2>
+      <button class="btn secondary small" data-action="close-editor">Cerrar</button>
+    </div>
+    <div class="row" style="margin:10px 0 6px;">
+      <label>N° de sesión: <input type="text" inputmode="numeric" value="${s.number!=null?s.number:''}" data-action="set-session-number" style="width:70px;"></label>
+      <label>Fecha: <input type="date" value="${s.date||''}" data-action="set-session-date"></label>
+    </div>
+    ${dupNames.length ? `<div class="dup-banner">⚠ ${dupNames.join(', ')} ${dupNames.length>1?'están':'está'} asignado(a) a más de una función en esta sesión.</div>` : ''}
+    <h3>Funciones de sesión</h3>
+    ${sectionsHtml}
+  </div>`;
+}
+
+function renderMatriz(){
+  if(roles.length===0){
+    return `<div class="card"><h2>Matriz de sesiones</h2><div class="empty">No hay funciones configuradas todavía. Ve a Config → Funciones.</div></div>`;
+  }
+  const ordered = sessions.slice().sort((a,b)=> (Number(a.number)||0) - (Number(b.number)||0));
+  const headCells = ordered.map(s=>`<th>Sesión N° ${s.number!=null?s.number:'—'}<br><span class="muted" style="font-weight:400;">${s.date?fmtDate(s.date):'sin fecha'}</span></th>`).join('');
+  const headRow = `<tr><th class="sticky-col">Función</th>${headCells}</tr>`;
+
+  const bodyRows = roles.map((r,idx)=>{
+    const cells = ordered.map(s=>{
+      const val = s.assignments[r.id];
+      let content;
+      if(Array.isArray(val)) content = val.map(slotDisplay).filter(Boolean).join('<br>') || '<span class="muted">—</span>';
+      else content = val ? slotDisplay(val) : '<span class="muted">—</span>';
+      return `<td class="matrix-cell" data-cell-session="${s.id}" data-cell-role="${r.id}" title="Clic para asignar">${content}</td>`;
+    }).join('');
+    return `<tr><td class="sticky-col"><span class="role-num">${idx+1}</span>${escapeHtml(r.label)}</td>${cells}</tr>`;
+  }).join('');
+
+  const tableHtml = ordered.length ? `
+    <div class="row" style="margin:10px 0 14px;">
+      <span class="muted" style="font-size:12px;">◀</span>
+      <input type="range" id="matrix-slider" style="flex:1;" min="0" max="0" value="0">
+      <span class="muted" style="font-size:12px;">▶</span>
+    </div>
+    <div class="matrix-wrap" id="matrix-scroll"><table class="matrix-table">${headRow}${bodyRows}</table></div>
+  ` : `<div class="empty">No hay sesiones registradas todavía. Usa "+ Agregar sesión".</div>`;
+
+  return `
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="margin:0;">Matriz de sesiones</h2>
+      <button class="btn small" data-action="add-session-matrix">+ Agregar sesión</button>
+    </div>
+    <p class="small-note">Columnas de la sesión N° 1 en adelante, de izquierda a derecha. La columna de funciones queda fija; usa la barra para desplazarte. Haz clic en cualquier celda para asignar o cambiar al socio.</p>
+    ${sessions.length >= DEMO_SESSION_LIMIT ? `<p class="small-note" style="color:var(--burgundy); font-weight:600;">Esta demo está limitada a ${DEMO_SESSION_LIMIT} sesiones. Contáctame para usarla sin límite con tu club.</p>` : ''}
+    ${tableHtml}
+  </div>`;
+}
+
+function setupMatrixScroll(){
+  const wrap = document.getElementById('matrix-scroll');
+  const slider = document.getElementById('matrix-slider');
+  if(!wrap || !slider) return;
+  const setup = ()=>{
+    const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    slider.max = maxScroll;
+    const target = (matrixScrollLeft!=null) ? Math.min(matrixScrollLeft, maxScroll) : maxScroll;
+    wrap.scrollLeft = target;
+    slider.value = target;
+  };
+  setTimeout(setup, 0);
+  slider.oninput = ()=>{ wrap.scrollLeft = parseInt(slider.value,10); };
+  wrap.onscroll = ()=>{ slider.value = wrap.scrollLeft; };
+}
+
+// ---------- modals ----------
+function showHistoryModal(memberId){
+  const m = members.find(x=>x.id===memberId);
+  if(!m) return;
+  const hist = memberHistory(memberId);
+  const today = new Date().toISOString().slice(0,10);
+  const rows = hist.length ? hist.map(h=>{
+    const tag = h.date >= today ? '<span class="badge guest">Próxima</span>' : '';
+    return `<tr><td>${fmtDate(h.date)}</td><td>${escapeHtml(roleLabel(h.roleId))}</td><td>${tag}</td></tr>`;
+  }).join('') : `<tr><td colspan="3"><div class="empty">Sin funciones registradas.</div></td></tr>`;
+  const html = `
+  <div class="modal-bg" id="history-modal-bg">
+    <div class="modal" id="history-modal-inner">
+      <button class="close-x" id="history-modal-close" type="button">×</button>
+      <h2>${m.experienced?'★ ':''}${escapeHtml(m.name)}</h2>
+      <p class="small-note">Historial completo, incluyendo funciones ya realizadas y futuras programadas.</p>
+      <table><tr><th>Fecha</th><th>Función</th><th></th></tr>${rows}</table>
+    </div>
+  </div>`;
+  const slot = document.getElementById('modal-slot');
+  if(!slot) return;
+  slot.innerHTML = html;
+  const close = ()=>{ slot.innerHTML = ''; };
+  document.getElementById('history-modal-close').onclick = close;
+  document.getElementById('history-modal-bg').onclick = close;
+  document.getElementById('history-modal-inner').onclick = ev=>ev.stopPropagation();
+}
+
+function importMembersFromXlsx(file){
+  const reader = new FileReader();
+  reader.onload = async (e)=>{
+    try{
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, {header:1, blankrows:false});
+      const existingNames = new Set(members.map(m=>m.name.trim().toLowerCase()));
+      let added = 0, skipped = 0;
+      rows.forEach(row=>{
+        const raw = row && row[0];
+        if(raw===undefined || raw===null) return;
+        const name = String(raw).trim();
+        if(!name) return;
+        const lower = name.toLowerCase();
+        if(lower==='nombre' || lower==='socio' || lower==='name') return; // encabezado, si lo trae
+        if(existingNames.has(lower)){ skipped++; return; }
+        members.push({id:uid(), name, experienced:false, active:true, fields:{}});
+        existingNames.add(lower);
+        added++;
+      });
+      importMembersMsg = added || skipped
+        ? `Se importaron ${added} socio(s) nuevo(s).${skipped ? ` ${skipped} ya existían y se omitieron.` : ''}`
+        : 'No se encontraron nombres en la columna A del archivo.';
+      await saveMembers();
+      render();
+    }catch(err){
+      importMembersMsg = 'No se pudo leer el archivo. Asegúrate de que sea un .xlsx válido con los nombres en la columna A.';
+      render();
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function showAddMemberModal(){
+  const fieldRows = memberFields.map(f=>{
+    return `<div class="row" style="margin-top:8px;">
+      <label style="min-width:140px;">${escapeHtml(f.label)}</label>
+      <input type="text" id="add-member-field-${f.id}" value="" style="flex:1;">
+    </div>`;
+  }).join('');
+  const html = `
+  <div class="modal-bg" id="add-member-modal-bg">
+    <div class="modal" id="add-member-modal-inner" style="max-width:480px;">
+      <button class="close-x" id="add-member-modal-close" type="button">×</button>
+      <h2>Agregar socio</h2>
+      <div class="row"><label style="min-width:140px;">Nombre</label><input type="text" id="add-member-name" value="" style="flex:1;"></div>
+      <div class="row" style="margin-top:8px;">
+        <label class="chk"><input type="checkbox" id="add-member-exp"> Experimentado</label>
+        <label class="chk"><input type="checkbox" id="add-member-active" checked> Activo</label>
+      </div>
+      ${fieldRows}
+      <div class="row" style="justify-content:flex-end; margin-top:18px;">
+        <button class="btn secondary small" id="add-member-cancel">Cancelar</button>
+        <button class="btn small" id="add-member-save">Guardar</button>
+      </div>
+    </div>
+  </div>`;
+  const slot = document.getElementById('modal-slot');
+  if(!slot) return;
+  slot.innerHTML = html;
+  const close = ()=>{ slot.innerHTML = ''; };
+  document.getElementById('add-member-modal-close').onclick = close;
+  document.getElementById('add-member-cancel').onclick = close;
+  document.getElementById('add-member-modal-bg').onclick = close;
+  document.getElementById('add-member-modal-inner').onclick = ev=>ev.stopPropagation();
+  const nameInput = document.getElementById('add-member-name');
+  setTimeout(()=> nameInput.focus(), 0);
+  document.getElementById('add-member-save').onclick = async ()=>{
+    const name = nameInput.value.trim();
+    if(!name) { nameInput.focus(); return; }
+    const fields = {};
+    memberFields.forEach(f=>{
+      const inp = document.getElementById(`add-member-field-${f.id}`);
+      if(inp) fields[f.id] = inp.value;
+    });
+    members.push({
+      id: uid(),
+      name,
+      experienced: document.getElementById('add-member-exp').checked,
+      active: document.getElementById('add-member-active').checked,
+      fields
+    });
+    await saveMembers();
+    close();
+    render();
+  };
+}
+
+function showEditMemberModal(memberId){
+  const m = members.find(x=>x.id===memberId);
+  if(!m) return;
+  const fieldRows = memberFields.map(f=>{
+    const val = (m.fields && m.fields[f.id]) || '';
+    return `<div class="row" style="margin-top:8px;">
+      <label style="min-width:140px;">${escapeHtml(f.label)}</label>
+      <input type="text" id="edit-member-field-${f.id}" value="${escapeHtml(val)}" style="flex:1;">
+    </div>`;
+  }).join('');
+  const html = `
+  <div class="modal-bg" id="edit-member-modal-bg">
+    <div class="modal" id="edit-member-modal-inner" style="max-width:480px;">
+      <button class="close-x" id="edit-member-modal-close" type="button">×</button>
+      <h2>Editar socio</h2>
+      <div class="row"><label style="min-width:140px;">Nombre</label><input type="text" id="edit-member-name" value="${escapeHtml(m.name)}" style="flex:1;"></div>
+      <div class="row" style="margin-top:8px;">
+        <label class="chk"><input type="checkbox" id="edit-member-exp" ${m.experienced?'checked':''}> Experimentado</label>
+        <label class="chk"><input type="checkbox" id="edit-member-active" ${m.active!==false?'checked':''}> Activo</label>
+      </div>
+      ${fieldRows}
+      <div class="row" style="justify-content:flex-end; margin-top:18px;">
+        <button class="btn secondary small" id="edit-member-cancel">Cancelar</button>
+        <button class="btn small" id="edit-member-save">Guardar cambios</button>
+      </div>
+    </div>
+  </div>`;
+  const slot = document.getElementById('modal-slot');
+  if(!slot) return;
+  slot.innerHTML = html;
+  const close = ()=>{ slot.innerHTML = ''; };
+  document.getElementById('edit-member-modal-close').onclick = close;
+  document.getElementById('edit-member-cancel').onclick = close;
+  document.getElementById('edit-member-modal-bg').onclick = close;
+  document.getElementById('edit-member-modal-inner').onclick = ev=>ev.stopPropagation();
+  document.getElementById('edit-member-save').onclick = async ()=>{
+    const newName = document.getElementById('edit-member-name').value.trim();
+    if(newName) m.name = newName;
+    m.experienced = document.getElementById('edit-member-exp').checked;
+    m.active = document.getElementById('edit-member-active').checked;
+    if(!m.fields) m.fields = {};
+    memberFields.forEach(f=>{
+      const inp = document.getElementById(`edit-member-field-${f.id}`);
+      if(inp) m.fields[f.id] = inp.value;
+    });
+    await saveMembers();
+    close();
+    render();
+  };
+}
+
+function showMatrixCellModal(sessionId, roleId){
+  function draw(){
+    const session = sessions.find(x=>x.id===sessionId);
+    const role = roles.find(x=>x.id===roleId);
+    const slotEl = document.getElementById('modal-slot');
+    if(!session || !role || !slotEl){ if(slotEl) slotEl.innerHTML=''; return; }
+
+    let bodyHtml;
+    if(!role.multiple){
+      const slot = session.assignments[role.id];
+      const isGuest = slot && slot.type==='guest';
+      const cellSelectHtml = `<select id="cell-select" style="display:none">${buildSelectOptions(role.id, slot)}</select>`;
+      bodyHtml = `
+        <div class="row" style="margin-top:10px;">
+          <div id="cell-select-wrap" style="${isGuest?'display:none;':''}flex:1;">${wrapSelectWithDropdown(cellSelectHtml, role, slot)}</div>
+          <input type="text" id="cell-guest" placeholder="Nombre del invitado" style="${isGuest?'':'display:none;'}flex:1;" value="${isGuest?escapeHtml(slot.name):''}">
+        </div>
+        <label class="chk" style="margin-top:8px;"><input type="checkbox" id="cell-toggle-guest" ${isGuest?'checked':''}> Invitado (no es socio)</label>`;
+    } else {
+      const slots = session.assignments[role.id] || [];
+      const items = slots.map((slot, idx)=>`
+        <div class="row" style="justify-content:space-between; margin-top:6px; padding:6px 8px; background:#FBFAF6; border:1px solid var(--line); border-radius:6px;">
+          <span>${slotDisplay(slot)}</span>
+          <button class="btn danger small" data-cell-remove-idx="${idx}" type="button">Quitar</button>
+        </div>`).join('') || '<p class="small-note">Sin encargados asignados todavía.</p>';
+      bodyHtml = `
+        <div>${items}</div>
+        <h3 style="margin-top:14px;">Agregar encargado</h3>
+        <div class="row"><div style="flex:1;">${wrapSelectWithDropdown(`<select id="cell-add-select" style="display:none">${buildSelectOptions(role.id, null)}</select>`, role, null)}</div></div>
+        <label class="chk" style="margin-top:6px;"><input type="checkbox" id="cell-add-guest-toggle"> Es invitado (no socio)</label>
+        <div class="row" id="cell-add-guest-row" style="display:none; margin-top:6px;"><input type="text" id="cell-add-guest-name" placeholder="Nombre del invitado" style="flex:1;"></div>
+        <button class="btn secondary small" id="cell-add-btn" type="button" style="margin-top:10px;">+ Agregar</button>`;
+    }
+
+    slotEl.innerHTML = `
+    <div class="modal-bg" id="cell-modal-bg">
+      <div class="modal" id="cell-modal-inner" style="max-width:480px;">
+        <button class="close-x" id="cell-modal-close" type="button">×</button>
+        <h2>${escapeHtml(role.label)}</h2>
+        <p class="small-note">Sesión N° ${session.number!=null?session.number:'—'}${session.date? ' — '+fmtDate(session.date):''}. Los socios se muestran del que hizo esta función hace más tiempo (o nunca) al más reciente.</p>
+        ${bodyHtml}
+        <div class="row" style="justify-content:flex-end; margin-top:18px;">
+          ${role.multiple ? `<button class="btn secondary small" id="cell-modal-done" type="button">Cerrar</button>` : `<button class="btn secondary small" id="cell-modal-cancel" type="button">Cancelar</button><button class="btn small" id="cell-modal-save" type="button">Guardar</button>`}
+        </div>
+      </div>
+    </div>`;
+
+    const close = ()=>{ slotEl.innerHTML=''; };
+    document.getElementById('cell-modal-close').onclick = close;
+    document.getElementById('cell-modal-bg').onclick = close;
+    document.getElementById('cell-modal-inner').onclick = ev=>ev.stopPropagation();
+
+    if(!role.multiple){
+      const sel = document.getElementById('cell-select');
+      const guestInput = document.getElementById('cell-guest');
+      const toggle = document.getElementById('cell-toggle-guest');
+      const selWrap = document.getElementById('cell-select-wrap');
+      toggle.onchange = ()=>{ selWrap.style.display = toggle.checked ? 'none' : ''; guestInput.style.display = toggle.checked ? '' : 'none'; };
+      document.getElementById('cell-modal-cancel').onclick = close;
+      document.getElementById('cell-modal-save').onclick = async ()=>{
+        let slot;
+        if(toggle.checked){ const name = guestInput.value.trim(); slot = name ? {type:'guest', name} : null; }
+        else { slot = sel.value ? {type:'member', id:sel.value} : null; }
+        session.assignments[role.id] = slot;
+        await saveSessions();
+        close(); render();
+      };
+    } else {
+      document.getElementById('cell-modal-done').onclick = ()=>{ close(); render(); };
+      document.querySelectorAll('[data-cell-remove-idx]').forEach(btn=>{
+        btn.onclick = async ()=>{
+          session.assignments[role.id].splice(parseInt(btn.dataset.cellRemoveIdx,10),1);
+          await saveSessions();
+          draw();
+        };
+      });
+      const addToggle = document.getElementById('cell-add-guest-toggle');
+      const addGuestRow = document.getElementById('cell-add-guest-row');
+      addToggle.onchange = ()=>{ addGuestRow.style.display = addToggle.checked ? '' : 'none'; };
+      document.getElementById('cell-add-btn').onclick = async ()=>{
+        let slot = null;
+        if(addToggle.checked){ const name = document.getElementById('cell-add-guest-name').value.trim(); if(name) slot = {type:'guest', name}; }
+        else { const addSel = document.getElementById('cell-add-select'); if(addSel.value) slot = {type:'member', id: addSel.value}; }
+        if(slot){
+          if(!Array.isArray(session.assignments[role.id])) session.assignments[role.id] = [];
+          session.assignments[role.id].push(slot);
+          await saveSessions();
+          draw();
+        }
+      };
+    }
+    wireMemberDropdowns(slotEl);
+  }
+  draw();
+}
+
+function showAddSessionModal(){
+  const slot = document.getElementById('modal-slot');
+  if(!slot) return;
+
+  if(sessions.length >= DEMO_SESSION_LIMIT){
+    slot.innerHTML = `<div class="modal-bg" id="addsess-modal-bg"><div class="modal" id="addsess-modal-inner" style="max-width:380px;">
+      <button class="close-x" id="addsess-modal-close" type="button">×</button>
+      <h2>Límite de la demo</h2>
+      <p>Esta demo está limitada a ${DEMO_SESSION_LIMIT} sesiones, para que puedas probar cómo funciona sin comprometerte a nada.</p>
+      <p>Usa la versión completa (sin límite) tú mismo, o escríbeme y te ayudo a configurarla con los datos reales de tu club.</p>
+      <div class="row" style="justify-content:center; margin-top:14px;">
+        <a class="btn" href="app.html" style="text-decoration:none;">Ir a la versión completa →</a>
+        <a class="btn secondary" href="https://wa.me/526141429044" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp: +52 614-142-9044</a>
+      </div>
+    </div></div>`;
+    const close = ()=>{ slot.innerHTML=''; };
+    document.getElementById('addsess-modal-close').onclick = close;
+    document.getElementById('addsess-modal-bg').onclick = close;
+    document.getElementById('addsess-modal-inner').onclick = ev=>ev.stopPropagation();
+    return;
+  }
+
+  const suggested = nextSuggestedNumber();
+  const html = `<div class="modal-bg" id="addsess-modal-bg"><div class="modal" id="addsess-modal-inner" style="max-width:380px;">
+    <button class="close-x" id="addsess-modal-close" type="button">×</button>
+    <h2>Nueva sesión</h2>
+    <div class="row" style="margin-top:10px;"><label style="min-width:90px;">N° de sesión</label><input type="text" inputmode="numeric" id="addsess-number" value="${suggested}" style="flex:1;"></div>
+    <div class="row" style="margin-top:8px;"><label style="min-width:90px;">Fecha</label><input type="date" id="addsess-date" style="flex:1;"></div>
+    <div class="row" style="justify-content:flex-end; margin-top:18px;">
+      <button class="btn secondary small" id="addsess-cancel">Cancelar</button>
+      <button class="btn small" id="addsess-save">Agregar</button>
+    </div>
+  </div></div>`;
+  slot.innerHTML = html;
+  const close = ()=>{ slot.innerHTML=''; };
+  document.getElementById('addsess-modal-close').onclick = close;
+  document.getElementById('addsess-cancel').onclick = close;
+  document.getElementById('addsess-modal-bg').onclick = close;
+  document.getElementById('addsess-modal-inner').onclick = ev=>ev.stopPropagation();
+  document.getElementById('addsess-save').onclick = async ()=>{
+    if(sessions.length >= DEMO_SESSION_LIMIT) return;
+    const numVal = document.getElementById('addsess-number').value.trim();
+    const dateVal = document.getElementById('addsess-date').value;
+    const num = numVal ? Number(numVal) : nextSuggestedNumber();
+    const s = newSession(dateVal, num);
+    sessions.push(s);
+    matrixScrollLeft = null;
+    await saveSessions();
+    close();
+    render();
+  };
+}
+
+function showConfirmModal(message, onConfirm){
+  const html = `
+  <div class="modal-bg" id="confirm-modal-bg">
+    <div class="modal" id="confirm-modal-inner" style="max-width:420px;">
+      <button class="close-x" id="confirm-modal-close" type="button">×</button>
+      <p style="margin:6px 0 0; padding-right:20px;">${escapeHtml(message)}</p>
+      <div class="row" style="justify-content:flex-end; margin-top:18px;">
+        <button class="btn secondary small" id="confirm-modal-cancel">Cancelar</button>
+        <button class="btn small" id="confirm-modal-ok" style="background:var(--danger);">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>`;
+  const slot = document.getElementById('modal-slot');
+  if(!slot) return;
+  slot.innerHTML = html;
+  const close = ()=>{ slot.innerHTML = ''; };
+  document.getElementById('confirm-modal-close').onclick = close;
+  document.getElementById('confirm-modal-cancel').onclick = close;
+  document.getElementById('confirm-modal-bg').onclick = close;
+  document.getElementById('confirm-modal-inner').onclick = ev=>ev.stopPropagation();
+  document.getElementById('confirm-modal-ok').onclick = async ()=>{ close(); await onConfirm(); };
+}
+
+// ---------- event handling ----------
+function attachHandlers(){
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    b.onclick = ()=>{
+      if(b.dataset.tab==='matriz' && activeTab!=='matriz') matrixScrollLeft = null;
+      activeTab = b.dataset.tab;
+      render();
+    };
+  });
+
+  const main = document.getElementById('main');
+
+  main.querySelectorAll('[data-action="retry-save"]').forEach(btn=>btn.onclick = async ()=>{ await persist(); render(); });
+
+  main.querySelectorAll('[data-action="connect-new-file"]').forEach(btn=>btn.onclick = connectNewFile);
+  main.querySelectorAll('[data-action="connect-existing-file"]').forEach(btn=>btn.onclick = connectExistingFile);
+  main.querySelectorAll('[data-action="reconnect-file"]').forEach(btn=>btn.onclick = reconnectFile);
+  main.querySelectorAll('[data-action="disconnect-file"]').forEach(btn=>btn.onclick = ()=>{
+    showConfirmModal('¿Dejar de guardar automáticamente en este archivo? Tus datos actuales no se borran, sólo se desvincula el archivo.', ()=> disconnectFile());
+  });
+  main.querySelectorAll('[data-action="export-backup"]').forEach(btn=>btn.onclick = exportBackup);
+  main.querySelectorAll('#import-file-input').forEach(inp=>inp.onchange = (ev)=>{ const f = ev.target.files[0]; if(f) importBackupFile(f); });
+
+  main.querySelectorAll('[data-action="open-add-member"]').forEach(btn=>btn.onclick = ()=> showAddMemberModal());
+
+  main.querySelectorAll('#import-members-xlsx').forEach(inp=>inp.onchange = (ev)=>{
+    const f = ev.target.files[0];
+    if(f) importMembersFromXlsx(f);
+    ev.target.value = '';
+  });
+
+  main.querySelectorAll('[data-action="edit-member"]').forEach(btn=>btn.onclick = ()=> showEditMemberModal(btn.dataset.id));
+
+  main.querySelectorAll('[data-action="del-member"]').forEach(btn=>btn.onclick = ()=>{
+    const m = members.find(x=>x.id===btn.dataset.id);
+    showConfirmModal(`¿Eliminar a ${m?m.name:'este socio'}? Su historial en sesiones pasadas permanecerá pero mostrará "(socio eliminado)".`, async ()=>{
+      members = members.filter(x=>x.id!==btn.dataset.id);
+      await saveMembers();
+      render();
+    });
+  });
+
+  main.querySelectorAll('[data-sort-col]').forEach(th=>th.onclick = ()=>{
+    const col = th.dataset.sortCol;
+    if(sociosSortCol===col){ sociosSortDir = sociosSortDir==='asc'?'desc':'asc'; }
+    else { sociosSortCol = col; sociosSortDir = 'asc'; }
+    render();
+  });
+
+  main.querySelectorAll('[data-panorama-sort-col]').forEach(th=>th.onclick = ()=>{
+    const col = th.dataset.panoramaSortCol;
+    if(panoramaSortCol===col){ panoramaSortDir = panoramaSortDir==='asc'?'desc':'asc'; }
+    else { panoramaSortCol = col; panoramaSortDir = 'asc'; }
+    render();
+  });
+
+  main.querySelectorAll('[data-action="add-field"]').forEach(btn=>btn.onclick = async ()=>{
+    const labelInput = document.getElementById('new-field-label');
+    const label = labelInput.value.trim();
+    if(!label) return;
+    memberFields.push({id:uid(), label, visible:true});
+    await saveMemberFields();
+    render();
+  });
+  main.querySelectorAll('[data-action="rename-field"]').forEach(inp=>inp.onchange = async ()=>{
+    const f = memberFields.find(x=>x.id===inp.dataset.id);
+    if(f && inp.value.trim()){ f.label = inp.value.trim(); await saveMemberFields(); render(); }
+  });
+  main.querySelectorAll('[data-action="toggle-field-visible"]').forEach(chk=>chk.onchange = async ()=>{
+    const f = memberFields.find(x=>x.id===chk.dataset.id);
+    if(f){ f.visible = chk.checked; await saveMemberFields(); render(); }
+  });
+  main.querySelectorAll('[data-action="del-field"]').forEach(btn=>btn.onclick = ()=>{
+    const f = memberFields.find(x=>x.id===btn.dataset.id);
+    showConfirmModal(`¿Eliminar el campo "${f?f.label:''}"? Se quitará de la tabla de socios.`, async ()=>{
+      memberFields = memberFields.filter(x=>x.id!==btn.dataset.id);
+      await saveMemberFields();
+      render();
+    });
+  });
+
+  main.querySelectorAll('[data-action="ver-historial"]').forEach(btn=>btn.onclick = ()=> showHistoryModal(btn.dataset.id));
+  main.querySelectorAll('[data-cell-role]').forEach(td=>td.onclick = ()=> showMatrixCellModal(td.dataset.cellSession, td.dataset.cellRole));
+  main.querySelectorAll('[data-action="add-session-matrix"]').forEach(btn=>btn.onclick = ()=> showAddSessionModal());
+
+  main.querySelectorAll('[data-action="config-sub"]').forEach(btn=>btn.onclick = ()=>{ configSubTab = btn.dataset.sub; render(); });
+
+  // Funciones
+  main.querySelectorAll('[data-action="add-role"]').forEach(btn=>btn.onclick = async ()=>{
+    const labelInput = document.getElementById('new-role-label');
+    const multiInput = document.getElementById('new-role-multi');
+    const label = labelInput.value.trim();
+    if(!label) return;
+    const newRole = {id:uid(), label, multiple:multiInput.checked};
+    roles.push(newRole);
+    sessions.forEach(s=>{ s.assignments[newRole.id] = newRole.multiple ? [] : null; });
+    await saveRoles(); await saveSessions();
+    render();
+  });
+  main.querySelectorAll('[data-action="move-role-up"]').forEach(btn=>btn.onclick = async ()=>{ moveRole(btn.dataset.id,'up'); await saveRoles(); render(); });
+  main.querySelectorAll('[data-action="move-role-down"]').forEach(btn=>btn.onclick = async ()=>{ moveRole(btn.dataset.id,'down'); await saveRoles(); render(); });
+  main.querySelectorAll('[data-action="edit-role"]').forEach(btn=>btn.onclick = ()=>{ editingRoleId = btn.dataset.id; render(); });
+  main.querySelectorAll('[data-action="cancel-role-edit"]').forEach(btn=>btn.onclick = ()=>{ editingRoleId = null; render(); });
+  main.querySelectorAll('[data-action="save-role"]').forEach(btn=>btn.onclick = async ()=>{
+    const r = roles.find(x=>x.id===btn.dataset.id);
+    if(r){
+      const newLabel = document.getElementById('edit-role-label').value.trim();
+      const newMulti = document.getElementById('edit-role-multi').checked;
+      if(newLabel) r.label = newLabel;
+      if(newMulti !== r.multiple){
+        sessions.forEach(s=>{
+          const val = s.assignments[r.id];
+          if(newMulti){ s.assignments[r.id] = val ? [val] : []; }
+          else { s.assignments[r.id] = (Array.isArray(val) && val.length) ? val[0] : null; }
+        });
+      }
+      r.multiple = newMulti;
+      await saveRoles(); await saveSessions();
+    }
+    editingRoleId = null;
+    render();
+  });
+  main.querySelectorAll('[data-action="del-role"]').forEach(btn=>btn.onclick = ()=>{
+    const r = roles.find(x=>x.id===btn.dataset.id);
+    showConfirmModal(`¿Eliminar la función "${r?r.label:''}"? Ya no aparecerá en el panorama ni en las sesiones (el historial existente se conserva pero no se mostrará).`, async ()=>{
+      roles = roles.filter(x=>x.id!==btn.dataset.id);
+      await saveRoles();
+      render();
+    });
+  });
+
+  // Sesiones (dentro de Config)
+  main.querySelectorAll('[data-action="add-session"]').forEach(btn=>btn.onclick = async ()=>{
+    const dateInput = document.getElementById('new-session-date');
+    const numberInput = document.getElementById('new-session-number');
+    const num = numberInput.value.trim() ? Number(numberInput.value.trim()) : nextSuggestedNumber();
+    const s = newSession(dateInput.value, num);
+    sessions.push(s);
+    editingSessionId = s.id;
+    await saveSessions();
+    render();
+  });
+  main.querySelectorAll('[data-action="edit-session"]').forEach(btn=>btn.onclick = ()=>{ editingSessionId = btn.dataset.id; render(); });
+  main.querySelectorAll('[data-action="del-session"]').forEach(btn=>btn.onclick = ()=>{
+    const s = sessions.find(x=>x.id===btn.dataset.id);
+    const label = s ? `Sesión N° ${s.number!=null?s.number:'—'}${s.date ? ' ('+fmtDate(s.date)+')' : ''}` : 'esta sesión';
+    showConfirmModal(`¿Eliminar ${label} y todas sus asignaciones?`, async ()=>{
+      sessions = sessions.filter(x=>x.id!==btn.dataset.id);
+      if(editingSessionId===btn.dataset.id) editingSessionId = null;
+      await saveSessions();
+      render();
+    });
+  });
+  main.querySelectorAll('[data-action="close-editor"]').forEach(btn=>btn.onclick = ()=>{ editingSessionId = null; render(); });
+
+  const s = sessions.find(x=>x.id===editingSessionId);
+  if(s){
+    main.querySelectorAll('[data-action="set-session-date"]').forEach(inp=>inp.onchange = async ()=>{ s.date = inp.value; await saveSessions(); render(); });
+    main.querySelectorAll('[data-action="set-session-number"]').forEach(inp=>inp.onchange = async ()=>{
+      const n = inp.value.trim(); s.number = n ? Number(n) : null; await saveSessions(); render();
+    });
+    main.querySelectorAll('[data-role-select]').forEach(sel=>sel.onchange = async ()=>{
+      const roleId = sel.dataset.roleSelect;
+      const slot = sel.value ? {type:'member', id:sel.value} : null;
+      applySlot(s, roleId, sel.dataset.multiIdx, slot);
+      await saveSessions(); render();
+    });
+    main.querySelectorAll('[data-role-guest]').forEach(inp=>inp.onchange = async ()=>{
+      const roleId = inp.dataset.roleGuest;
+      const slot = inp.value.trim() ? {type:'guest', name:inp.value.trim()} : null;
+      applySlot(s, roleId, inp.dataset.multiIdx, slot);
+      await saveSessions(); render();
+    });
+    main.querySelectorAll('[data-role-toggle]').forEach(chk=>chk.onchange = async ()=>{
+      const roleId = chk.dataset.roleToggle;
+      applySlot(s, roleId, chk.dataset.multiIdx, chk.checked ? {type:'guest', name:''} : null);
+      await saveSessions(); render();
+    });
+    main.querySelectorAll('[data-action="add-multi"]').forEach(btn=>btn.onclick = async ()=>{
+      const roleId = btn.dataset.role;
+      if(!Array.isArray(s.assignments[roleId])) s.assignments[roleId] = [];
+      s.assignments[roleId].push(null);
+      await saveSessions(); render();
+    });
+    main.querySelectorAll('[data-action="remove-multi"]').forEach(btn=>btn.onclick = async ()=>{
+      const roleId = btn.dataset.role;
+      s.assignments[roleId].splice(parseInt(btn.dataset.idx,10),1);
+      await saveSessions(); render();
+    });
+  }
+
+  // Datos del club
+  main.querySelectorAll('[data-action="club-name-value"]').forEach(inp=>inp.onchange = async ()=>{
+    clubData.name = inp.value; await saveClubData(); render();
+  });
+  main.querySelectorAll('[data-action="club-meses-value"]').forEach(inp=>inp.onchange = async ()=>{
+    const n = parseInt(inp.value, 10);
+    clubData.mesesSinFuncion = (!isNaN(n) && n > 0) ? n : 2;
+    await saveClubData(); render();
+  });
+  main.querySelectorAll('[data-action="club-field-value"]').forEach(inp=>inp.onchange = async ()=>{
+    if(!clubData.fields) clubData.fields = {};
+    clubData.fields[inp.dataset.id] = inp.value;
+    await saveClubData();
+  });
+  main.querySelectorAll('[data-action="add-club-field"]').forEach(btn=>btn.onclick = async ()=>{
+    const labelInput = document.getElementById('new-club-field-label');
+    const label = labelInput.value.trim();
+    if(!label) return;
+    clubFields.push({id:uid(), label});
+    await saveClubData();
+    render();
+  });
+  main.querySelectorAll('[data-action="rename-club-field"]').forEach(inp=>inp.onchange = async ()=>{
+    const f = clubFields.find(x=>x.id===inp.dataset.id);
+    if(f && inp.value.trim()){ f.label = inp.value.trim(); await saveClubData(); render(); }
+  });
+  main.querySelectorAll('[data-action="del-club-field"]').forEach(btn=>btn.onclick = ()=>{
+    const f = clubFields.find(x=>x.id===btn.dataset.id);
+    showConfirmModal(`¿Eliminar el campo "${f?f.label:''}"?`, async ()=>{
+      clubFields = clubFields.filter(x=>x.id!==btn.dataset.id);
+      await saveClubData();
+      render();
+    });
+  });
+
+  wireMemberDropdowns(main);
+}
+
+function applySlot(session, roleId, multiIdx, slot){
+  if(multiIdx !== undefined && multiIdx !== '' && multiIdx !== null){
+    if(!Array.isArray(session.assignments[roleId])) session.assignments[roleId] = [];
+    session.assignments[roleId][parseInt(multiIdx,10)] = slot;
+  } else {
+    session.assignments[roleId] = slot;
+  }
+}
+
+document.addEventListener('click', ()=>{
+  document.querySelectorAll('.msel-panel.msel-open').forEach(p=>p.classList.remove('msel-open'));
+});
+
+initApp();
+</script>
+</body>
+</html>
