@@ -6,7 +6,7 @@ goSessions reemplaza la clásica hoja de Excel que muchos Vicepresidentes de Edu
 
 ## 🔗 Demo en vivo
 
-👉 **[Ver la demo](https://TU-USUARIO.github.io/gosessions/)**
+👉 **[Ver la demo](https://arturogomex.github.io/gosessions/)**
 
 La demo trae datos de ejemplo de un club ficticio, ya con varias sesiones cargadas. Explora las pestañas y haz clic en cualquier celda vacía de la **Matriz** para ver cómo se asigna una función.
 
