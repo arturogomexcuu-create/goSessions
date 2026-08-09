@@ -414,8 +414,7 @@ function renderStorageBanner(){
       html += `<div class="warn-banner">⚠ Se necesita volver a dar permiso para guardar en tu archivo de datos. <button class="btn small" data-action="reconnect-file" style="margin-left:8px;">Reconectar</button></div>`;
     } else {
       html += `<div class="row" style="margin-bottom:14px; font-size:12.5px; color:var(--muted); align-items:center;">
-        <span>¿Te gustó lo que ves? Usa la versión completa, sin límite de sesiones, con los datos reales de tu club.</span>
-        <a class="btn small" href="app.html" style="text-decoration:none;">Ir a la versión completa →</a>
+        <span>¿Te gustó lo que ves? Escríbeme y te doy acceso a la versión completa para tu club.</span>
       </div>`;
     }
     return html;
@@ -551,10 +550,9 @@ function render(){
 function renderDemoCTA(){
   return `<div class="card" style="text-align:center; background:#FBF3DC; border-color:#E9D08A;">
     <h2 style="margin-bottom:6px;">¿Quieres esto para tu club?</h2>
-    <p class="small-note" style="margin-bottom:14px;">Úsala tú mismo sin límite de sesiones, o contáctame y te ayudo a configurarla con las funciones y socios reales de tu club.</p>
+    <p class="small-note" style="margin-bottom:14px;">Contáctame y te ayudo a configurarla con las funciones y socios reales de tu club — en minutos queda lista para tu próxima sesión.</p>
     <div class="row" style="justify-content:center;">
-      <a class="btn" href="app.html" style="text-decoration:none;">Ir a la versión completa →</a>
-      <a class="btn secondary" href="https://wa.me/526141429044" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp: +52 614-142-9044</a>
+      <a class="btn" href="https://wa.me/526141429044" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp: +52 614-142-9044</a>
       <a class="btn secondary" href="mailto:arturogomexcuu@gmail.com" style="text-decoration:none;">arturogomexcuu@gmail.com</a>
     </div>
   </div>`;
@@ -1297,10 +1295,9 @@ function showAddSessionModal(){
       <button class="close-x" id="addsess-modal-close" type="button">×</button>
       <h2>Límite de la demo</h2>
       <p>Esta demo está limitada a ${DEMO_SESSION_LIMIT} sesiones, para que puedas probar cómo funciona sin comprometerte a nada.</p>
-      <p>Usa la versión completa (sin límite) tú mismo, o escríbeme y te ayudo a configurarla con los datos reales de tu club.</p>
+      <p>Escríbeme y te doy acceso a la versión completa (sin límite) con los datos reales de tu club.</p>
       <div class="row" style="justify-content:center; margin-top:14px;">
-        <a class="btn" href="app.html" style="text-decoration:none;">Ir a la versión completa →</a>
-        <a class="btn secondary" href="https://wa.me/526141429044" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp: +52 614-142-9044</a>
+        <a class="btn" href="https://wa.me/526141429044" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp: +52 614-142-9044</a>
       </div>
     </div></div>`;
     const close = ()=>{ slot.innerHTML=''; };
